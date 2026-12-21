@@ -117,4 +117,50 @@ Requirements: Java 21, Maven, PostgreSQL.
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/products` | Create product |
-| GET | `/products`, `/products/{id}` | List
+| GET | `/products`, `/products/{id}` | List / detail |
+| PUT | `/products/{id}` | Update |
+| DELETE | `/products/{id}` | Soft delete |
+| GET | `/inventory/{productId}` | View stock |
+| POST | `/inventory/{productId}/add` | Add stock |
+| POST | `/orders` | Place order |
+| GET | `/orders`, `/orders/{id}` | List (filter: `customerName`) / detail |
+| POST | `/orders/{id}/cancel` | Cancel order, stock returns |
+
+Example: place an order
+
+```json
+POST /api/v1/orders
+{
+  "customerName": "Anuj",
+  "items": [ { "productId": 1, "quantity": 2 } ]
+}
+```
+
+## Tests
+
+Run `./mvnw test` (PostgreSQL must be running for the integration tests). 37 tests in total:
+
+- Service unit tests (Mockito)
+- Controller tests (MockMvc)
+- Integration tests: 10 parallel orders on a stock of 5 (exactly 5 succeed), rollback of a multi-item order, parallel cancels restoring stock only once
+- Architecture tests (ArchUnit) for module boundary rules
+
+## Roadmap
+
+- [x] Modular monolith with tests
+- [ ] Product service
+- [ ] Inventory service
+- [ ] Order service with Saga (orchestration)
+- [ ] API Gateway
+- [ ] Resilience4j (timeout, retry, circuit breaker)
+- [ ] Idempotency key for stock reservation (safe retries)
+- [ ] Docker Compose for the whole system
+- [ ] Authentication (JWT)
+
+## Lessons learned
+
+Will be updated after each phase (problems faced, trade-offs, what I would do differently).
+
+## Author
+
+Anuj Maurya, [GitHub](https://github.com/Anujmaurya6)
