@@ -1,5 +1,5 @@
 package com.practice.demo.exception;
-
+import org.springframework.web.client.ResourceAccessException;
 import java.time.Instant;
 import java.util.List;
 
@@ -90,7 +90,20 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, "DATA_INTEGRITY_VIOLATION",
                 "Request conflicts with existing data", req);
     }
+    
+    @ExceptionHandler(ServiceUnavailableException.class)
+    public ResponseEntity<ApiError> handleUnavailable(ServiceUnavailableException ex, HttpServletRequest req) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, ex.getCode(), ex.getMessage(), req);
+    }
 
+    // product-service band ho ya timeout ho
+    @ExceptionHandler(ResourceAccessException.class)
+    public ResponseEntity<ApiError> handleNetwork(ResourceAccessException ex, HttpServletRequest req) {
+        log.error("Dependent service not reachable on {}", req.getRequestURI(), ex);
+        return build(HttpStatus.SERVICE_UNAVAILABLE, "DEPENDENCY_UNAVAILABLE",
+                "A dependent service is not reachable", req);
+        
+    }
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest req) {
         log.error("Unexpected error on {}", req.getRequestURI(), ex);   // stack trace sirf log mein
